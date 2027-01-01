@@ -12,6 +12,10 @@ This file records user-facing and developer-facing changes for fitPS. It is a re
 
 
 
+## fitPS 1.1.4
+
+- Draw the error bars in `plot()` for fitted zeta models with base graphics, and drop the dependency on Hmisc.
+
 ## fitPS 1.1.3.031
 
 - Restore xtable for the two getting-started vignette tables to recover the cleaner LaTeX presentation.

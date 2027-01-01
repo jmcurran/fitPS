@@ -24,7 +24,6 @@
 #'
 #'
 #' @importFrom graphics barplot box legend points
-#' @importFrom Hmisc errbar
 #' @importFrom methods is
 #' @importFrom stats qnorm
 #' @export
@@ -80,7 +79,7 @@ plot.psFit = function(x, ylim = c(0, 1), conf = FALSE, conf.level = 0.95,
       nvals = 1:length(b)
       lb = dzetaStandard(nvals, lbShape)
       ub = dzetaStandard(nvals, ubShape)
-      Hmisc::errbar(b, x$fitted, ub, lb, add = TRUE)
+      addErrorBars(b, x$fitted, lb, ub)
     }
   }else{
     b = barplot(log10(x$fitted),
@@ -114,7 +113,43 @@ plot.psFit = function(x, ylim = c(0, 1), conf = FALSE, conf.level = 0.95,
       nvals = 1:length(b)
       lb = log10(dzetaStandard(nvals, lbShape))
       ub = log10(dzetaStandard(nvals, ubShape))
-      Hmisc::errbar(b, log10(x$fitted), ub, lb, add = TRUE)
+      addErrorBars(b, log10(x$fitted), lb, ub)
     }
+  }
+}
+
+#' Add points with vertical error bars to an existing plot
+#'
+#' @param x the horizontal positions of the points.
+#' @param y the heights of the points.
+#' @param lower,upper the ends of the error bars.
+#' @param capWidth the full width of the caps, as a fraction of the plot width.
+#'
+#' @return No return value, called for side effects
+#'
+#' @importFrom graphics arrows par points segments
+#' @noRd
+addErrorBars = function(x, y, lower, upper, capWidth = 0.015){
+  points(x, y, pch = 16)
+
+  ## arrows() warns about, and does not draw, bars shorter than 1/1000 inch.
+  ## The intervals for the larger terms can be that short, so draw just the caps
+  ## for those.
+  inchesPerUnit = par("pin")[2] / abs(diff(par("usr")[3:4]))
+  isShort = abs(upper - lower) * inchesPerUnit < 0.002
+  isLong = which(!isShort)
+  isShort = which(isShort)
+
+  if(length(isLong) > 0){
+    arrows(x[isLong], lower[isLong], x[isLong], upper[isLong],
+           angle = 90, code = 3, length = capWidth * par("pin")[1] / 2)
+  }
+
+  if(length(isShort) > 0){
+    halfCap = capWidth * abs(diff(par("usr")[1:2])) / 2
+    left = x[isShort] - halfCap
+    right = x[isShort] + halfCap
+    segments(left, lower[isShort], right, lower[isShort])
+    segments(left, upper[isShort], right, upper[isShort])
   }
 }

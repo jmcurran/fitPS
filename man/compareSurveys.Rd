@@ -22,9 +22,9 @@ compareSurveys(x, ...)
   ...
 )
 
-\method{compareSurveys}{psData}(x, y, ...)
+\method{compareSurveys}{psData}(x, y, xname = NULL, yname = NULL, ...)
 
-\method{compareSurveys}{psFit}(x, y, ...)
+\method{compareSurveys}{psFit}(x, y, xname = NULL, yname = NULL, ...)
 
 compare.surveys(x, ...)
 

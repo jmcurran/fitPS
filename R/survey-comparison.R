@@ -118,21 +118,21 @@ compareSurveys.default = function(x,
 
 #' @describeIn compareSurveys Compare two surveys on the basis of their shape parameters
 #' @export
-compareSurveys.psData = function(x, y, ...){
+compareSurveys.psData = function(x, y, xname = NULL, yname = NULL, ...){
   compareSurveys.default(x,
                          y,
-                         xname = deparse1(substitute(x)),
-                         yname = deparse1(substitute(y)),
+                         xname = if(is.null(xname)) deparse1(substitute(x)) else xname,
+                         yname = if(is.null(yname)) deparse1(substitute(y)) else yname,
                          ...)
 }
 
 #' @describeIn compareSurveys Compare two surveys on the basis of their shape parameters
 #' @export
-compareSurveys.psFit = function(x, y, ...){
+compareSurveys.psFit = function(x, y, xname = NULL, yname = NULL, ...){
   compareSurveys.default(x$psData,
                          y$psData,
-                         xname = paste0(deparse1(substitute(x)), "$psData"),
-                         yname = paste0(deparse1(substitute(y)), "$psData"),
+                         xname = if(is.null(xname)) paste0(deparse1(substitute(x)), "$psData") else xname,
+                         yname = if(is.null(yname)) paste0(deparse1(substitute(y)), "$psData") else yname,
                          ...)
 }
 
@@ -213,7 +213,7 @@ compareSurveysLRT = function(...){
   dname = paste(unlist(match.call(expand.dots = FALSE)$...), collapse = ", ")
 
   rval = list(statistic = LRT.stat,
-              parameter = length(Surveys) - 1,
+              parameter = parameter,
               p.value = P,
               method = "Likelihood Ratio Test",
               data.name = dname
@@ -229,7 +229,7 @@ compareSurveysLRT = function(...){
 #' @return An internal comparison object containing fitted candidate models.
 #' @keywords internal
 #' @noRd
-fitCompare = function(x, start = list(zeta = 1, ziz = c(0.5, 1)), ...){
+fitCompare = function(x, start = list(zeta = 2, ziz = c(0.5, 2)), ...){
   fit.zeta = fit(x, model = zetaModel(), start = start$zeta, ...)
   fit.ziz = fit(x, model = zizModel(), start = start$ziz, ...)
   p.zeta = probfun(fit.zeta)

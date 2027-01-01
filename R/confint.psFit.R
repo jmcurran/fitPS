@@ -45,6 +45,10 @@ confint.psFit = function(object, parm, level = 0.95, ...){
     stop("confint() reports frequentist confidence intervals; use plotUncertainty() for Bayesian credible uncertainty.")
   }
 
+  if(!object$model %in% c("zeta", "ziz")){
+    stop("confint() supports the zeta and zero-inflated zeta models only; use plotUncertainty() for a profile likelihood interval.")
+  }
+
   if(object$model == "ziz"){
     results = profileLikelihoodZIZ(object, level = level, ...)
   }else{

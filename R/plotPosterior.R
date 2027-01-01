@@ -8,7 +8,8 @@
 #' @param object an object of class \code{psFit}, usually returned by
 #'   \code{\link{fit}} with \code{method = "bayes"}.
 #' @param parameter character; the posterior parameter to plot. The default is
-#'   \code{"shape"}. Zero-inflated Bayesian fits also support \code{"pi"}.
+#'   \code{"shape"}, or the model's first parameter if it has no shape
+#'   parameter. Zero-inflated Bayesian fits also support \code{"pi"}.
 #' @param level numeric; credible level for the interval, if displayed.
 #' @param showEstimate logical; if \code{TRUE}, draw a vertical line at the posterior
 #'   point estimate stored in the fitted object.
@@ -53,6 +54,13 @@ plotPosterior = function(object,
                          ylab = "Posterior density",
                          main = NULL,
                          ...){
+  if(missing(parameter) && methods::is(object, "psFit")){
+    parameterNames = modelParameterNames(modelFromFit(object))
+    if(!parameter %in% parameterNames){
+      parameter = parameterNames[1]
+    }
+  }
+
   validatePosteriorPlotInput(object, parameter, level, nGrid)
 
   posterior = getPosteriorPlotData(object, parameter, level, nGrid)

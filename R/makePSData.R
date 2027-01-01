@@ -54,7 +54,7 @@ makePSData = function(n, count = NULL, type = c("P", "S"), notes = NULL){
   if(type == "S" & any(dataf$n <= 0)){
     stop("The labels for group sizes must be 1 or greater")
   }else if(type == "P" & any(dataf$n < 0)){
-    stop("The labels for group sizes must be 1 or greater")
+    stop("The labels for numbers of groups must be 0 or greater")
   }
 
   if(any(dataf$n -floor(dataf$n) > 0) || any(dataf$rn -floor(dataf$rn) > 0)){

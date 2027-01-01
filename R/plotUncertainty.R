@@ -402,6 +402,15 @@ makeSampleUncertaintyRegion = function(values,
                                         weights = NULL,
                                         positive = FALSE) {
   matrixValues = as.matrix(values[, parameters, drop = FALSE])
+  isConstant = apply(matrixValues, 2L, function(column) diff(range(column)) < 1e-6)
+  if (any(isConstant)) {
+    stop(
+      "cannot draw a two-parameter region because every replicate has the same value of ",
+      paste(parameters[isConstant], collapse = " and "),
+      "; use the 'parameters' argument to choose the other parameter",
+      call. = FALSE
+    )
+  }
   bandwidth = Hscv(matrixValues)
   densityArguments = list(x = matrixValues, H = bandwidth)
   if (!is.null(weights)) {

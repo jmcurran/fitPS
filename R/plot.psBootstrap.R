@@ -32,7 +32,7 @@
 #' plot(fit$bootstrap, n = 4)
 #'
 #' }
-#' @importFrom graphics arrows axis plot points
+#' @importFrom graphics axis plot points
 #' @export
 plot.psBootstrap = function(x,
                              n = NULL,
@@ -84,14 +84,11 @@ plot.psBootstrap = function(x,
   axis(1, at = xPositions, labels = probabilities$term)
 
   if (showInterval) {
-    arrows(
-      x0 = xPositions,
-      y0 = probabilities$lower,
-      x1 = xPositions,
-      y1 = probabilities$upper,
-      angle = 90,
-      code = 3,
-      length = 0.05
+    drawIntervalBars(
+      xPositions,
+      probabilities$lower,
+      probabilities$upper,
+      capLength = 0.05
     )
   }
 

@@ -145,7 +145,9 @@ print.psData = function(x, ...){
 #' p == p2 ## FALSE
 #' p1 == p2 ## FALSE
 `==.psData` = function(lhs, rhs){
-  (lhs$type == rhs$type) && all(lhs$data == rhs$data)
+  (lhs$type == rhs$type) &&
+    nrow(lhs$data) == nrow(rhs$data) &&
+    all(lhs$data == rhs$data)
 }
 #' Add data to a psData object
 #'

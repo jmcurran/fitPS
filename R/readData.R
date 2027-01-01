@@ -44,7 +44,7 @@
 #' s = readData(system.file("extdata", "s.xlsx", package = "fitPS"))
 #' s
 readData = function(fileName, notes = NULL, ...){
-  extn = tools::file_ext(fileName)
+  extn = tolower(tools::file_ext(fileName))
 
   if(extn == "xlsx"){
     dataf = readxl::read_excel(fileName, ...)
@@ -58,7 +58,8 @@ readData = function(fileName, notes = NULL, ...){
     stop("I'm expecting only two columns")
   }
 
-  vars = tolower(names(dataf))
+  names(dataf) = tolower(names(dataf))
+  vars = names(dataf)
 
   if(!("count" %in% vars)){
     stop("You need a column named count in your data")

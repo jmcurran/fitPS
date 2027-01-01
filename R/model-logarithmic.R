@@ -363,7 +363,10 @@ logarithmicModel = function() {
     model = "logarithmic",
     parameterNames = "pi",
     supportedEngines = c("numerical", "mcmc"),
-    subclass = "logarithmicModel"
+    subclass = "logarithmicModel",
+    mleStart = c(pi = 0.5),
+    mleLower = c(pi = 0),
+    mleUpper = c(pi = 1)
   )
 }
 

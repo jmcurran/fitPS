@@ -22,7 +22,8 @@ plotPosterior(
 \code{\link{fit}} with \code{method = "bayes"}.}
 
 \item{parameter}{character; the posterior parameter to plot. The default is
-\code{"shape"}. Zero-inflated Bayesian fits also support \code{"pi"}.}
+\code{"shape"}, or the model's first parameter if it has no shape
+parameter. Zero-inflated Bayesian fits also support \code{"pi"}.}
 
 \item{level}{numeric; credible level for the interval, if displayed.}
 

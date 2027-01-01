@@ -11,5 +11,5 @@ combineSurveys = function(...){
     rep(x$data$n, x$data$rn)
     })
 
-  return(makePSData(unlist(n)))
+  return(makePSData(unlist(n), type = Surveys[[1]]$type))
 }

@@ -111,7 +111,7 @@
 #'  \item{\code{silent}}{ -- A logical variable which allows the user to get a progress bar if they want. \code{TRUE} by default.}
 #' }
 #'
-#' @importFrom stats density integrate optim runif splinefun
+#' @importFrom stats density integrate optim optimize runif splinefun
 #' @importFrom VGAM dzeta
 #' @importFrom utils txtProgressBar setTxtProgressBar
 #'
@@ -396,6 +396,36 @@ dzetaStandard = function(x, shape, log = FALSE){
   VGAM::dzeta(x, shape = vgamShape, log = log)
 }
 
+#' Bounds on zeta probabilities from confidence limits for the shape.
+#'
+#' The bounds are the probabilities at the two shape limits. A Wald limit can
+#' fall at or below 1, where the zeta distribution is not defined and every
+#' probability tends to zero. The bounds are then the smallest and largest
+#' probabilities over all valid shapes up to the upper limit, because the
+#' probabilities after the first rise and then fall again as the shape grows.
+#'
+#' @param x Observations on the zeta scale, starting at 1.
+#' @param limits The lower and upper confidence limits for the shape.
+#' @return A list with numeric vectors `lower` and `upper`.
+#' @keywords internal
+#' @noRd
+zetaProbabilityBounds = function(x, limits){
+  atUpper = dzetaStandard(x, shape = limits[2])
+
+  if(limits[1] > 1){
+    atLower = dzetaStandard(x, shape = limits[1])
+    return(list(lower = pmin(atLower, atUpper), upper = pmax(atLower, atUpper)))
+  }
+
+  highest = vapply(x, function(value){
+    optimize(function(shape) dzetaStandard(value, shape = shape),
+             interval = c(1 + sqrt(.Machine$double.eps), limits[2]),
+             maximum = TRUE)$objective
+  }, numeric(1))
+
+  list(lower = numeric(length(x)), upper = pmax(highest, atUpper))
+}
+
 #' Generate zeta random variates using the fitPS shape convention.
 #'
 #' @param n Number of random variates or observations.
@@ -405,7 +435,12 @@ dzetaStandard = function(x, shape, log = FALSE){
 #' @noRd
 rzetaStandard = function(n, shape){
   vgamShape = standardToVgamShape(shape)
-  VGAM::rzeta(n = n, shape = vgamShape)
+  if(n == 0){
+    return(numeric(0))
+  }
+
+  ## VGAM warns when every value drawn is 1, although the draws are correct.
+  suppressWarnings(VGAM::rzeta(n = n, shape = vgamShape))
 }
 
 # ---- zetaProbabilities.R ----
@@ -468,7 +503,10 @@ zetaModel = function() {
     model = "zeta",
     parameterNames = "shape",
     supportedEngines = c("numerical", "mcmc"),
-    subclass = "zetaModel"
+    subclass = "zetaModel",
+    mleStart = c(shape = 2),
+    mleLower = c(shape = 1),
+    mleUpper = c(shape = Inf)
   )
 }
 

@@ -120,25 +120,21 @@ predict.psFit = function(object,
 
   if (interval %in% c("prof", "wald")) {
     if (object$model == "zeta") {
-      if (level <= 0.75 || level >= 1) {
+      if (level < 0.75 || level >= 1) {
         stop("Level should be in the interval [0.75, 1)")
       }
 
       zstar = qnorm((1 - level) * 0.5, lower.tail = FALSE)
       offset = ifelse(object$psData$type == "P", 1, 0)
-      lower = dzetaStandard(
+      bounds = zetaProbabilityBounds(
         newdata + offset,
-        shape = object$shape - zstar * sqrt(object$var.shape)
-      )
-      upper = dzetaStandard(
-        newdata + offset,
-        shape = object$shape + zstar * sqrt(object$var.shape)
+        object$shape + c(-1, 1) * zstar * sqrt(object$var.shape)
       )
 
       result = data.frame(
         predicted = predicted,
-        lower = lower,
-        upper = upper
+        lower = bounds$lower,
+        upper = bounds$upper
       )
       rownames(result) = paste0(object$psData$type, newdata)
       return(result)

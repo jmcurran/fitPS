@@ -18,7 +18,8 @@
 \item{x}{an object of class \code{psFit}, usually from \code{\link{fitDist}}
 or \code{\link{fitZIDist}}.}
 
-\item{ylim}{the limits of the y-axis.}
+\item{ylim}{the limits of the y-axis. If \code{log.scale = TRUE} and
+\code{ylim} is not given, limits that show all of the bars are used.}
 
 \item{conf}{if \code{TRUE}, and the model is the the zeta model (as opposed
 to the zero-inflated zeta (ZIZ), then confidence intervals (based on the standard

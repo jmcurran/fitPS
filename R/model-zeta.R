@@ -436,6 +436,11 @@ zetaProbabilityBounds = function(x, limits){
 #' @noRd
 rzetaStandard = function(n, shape){
   vgamShape = standardToVgamShape(shape)
+  ## As in rpois(), a vector asks for as many values as it has elements.
+  if(length(n) != 1){
+    n = length(n)
+  }
+
   if(n == 0){
     return(numeric(0))
   }

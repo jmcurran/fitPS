@@ -105,6 +105,8 @@ test_that("random zeta values are drawn without warnings", {
   set.seed(1)
   expect_no_warning(values <- replicate(200, rzeta(2, 3)))
   expect_true(all(values >= 1))
+  expect_length(rzeta(c(2, 3), 2), 2)
+  expect_length(rzeta(0, 2), 0)
   expect_no_warning(values <- replicate(50, rZIzeta(1, pi = 0.99, shape = 3)))
   expect_true(all(values >= 1))
 })

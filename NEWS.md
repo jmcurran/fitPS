@@ -12,7 +12,7 @@ This file records user-facing and developer-facing changes for fitPS. It is a re
 
 
 
-## fitPS 1.1.4
+## fitPS 1.2.0
 
 - Draw the error bars in `plot()` for fitted zeta models with base graphics, and drop the dependency on Hmisc.
 - Fix `compareSurveysLRT()` for S surveys. The combined survey was treated as a P survey, so the test statistic was wrong.

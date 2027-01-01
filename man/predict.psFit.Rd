@@ -27,7 +27,9 @@ returns posterior mean probabilities for Bayesian fits.
 bootstrap distribution has been attached to the fit.}
 
 \item{interval}{Interval type. Existing \code{"prof"} and \code{"wald"}
-intervals are retained for plug-in zeta predictions. \code{"credible"}
+intervals are available for plug-in zeta predictions. They give the
+smallest and largest probabilities over all shapes between the profile
+likelihood or Wald limits from \code{confint}. \code{"credible"}
 returns stored equal-tailed credible intervals for posterior mean
 predictions. \code{"percentile"} returns stored percentile bootstrap
 confidence intervals for bootstrap mean predictions.}

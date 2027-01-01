@@ -398,11 +398,12 @@ dzetaStandard = function(x, shape, log = FALSE){
 
 #' Bounds on zeta probabilities from confidence limits for the shape.
 #'
-#' The bounds are the probabilities at the two shape limits. A Wald limit can
-#' fall at or below 1, where the zeta distribution is not defined and every
-#' probability tends to zero. The bounds are then the smallest and largest
-#' probabilities over all valid shapes up to the upper limit, because the
-#' probabilities after the first rise and then fall again as the shape grows.
+#' The bounds are the smallest and largest probabilities over all shapes
+#' between the limits. The first probability rises with the shape, but later
+#' ones rise and then fall, so the largest value can lie between the limits and
+#' the smallest is always at one of them. A Wald limit can fall at or below 1,
+#' where the zeta distribution is not defined and every probability tends to
+#' zero, so zero is used there.
 #'
 #' @param x Observations on the zeta scale, starting at 1.
 #' @param limits The lower and upper confidence limits for the shape.
@@ -411,19 +412,19 @@ dzetaStandard = function(x, shape, log = FALSE){
 #' @noRd
 zetaProbabilityBounds = function(x, limits){
   atUpper = dzetaStandard(x, shape = limits[2])
-
-  if(limits[1] > 1){
-    atLower = dzetaStandard(x, shape = limits[1])
-    return(list(lower = pmin(atLower, atUpper), upper = pmax(atLower, atUpper)))
+  atLower = if(limits[1] > 1){
+    dzetaStandard(x, shape = limits[1])
+  }else{
+    numeric(length(x))
   }
 
   highest = vapply(x, function(value){
     optimize(function(shape) dzetaStandard(value, shape = shape),
-             interval = c(1 + sqrt(.Machine$double.eps), limits[2]),
+             interval = c(max(limits[1], 1 + sqrt(.Machine$double.eps)), limits[2]),
              maximum = TRUE)$objective
   }, numeric(1))
 
-  list(lower = numeric(length(x)), upper = pmax(highest, atUpper))
+  list(lower = pmin(atLower, atUpper), upper = pmax(atLower, atUpper, highest))
 }
 
 #' Generate zeta random variates using the fitPS shape convention.

@@ -108,3 +108,27 @@ test_that("random zeta values are drawn without warnings", {
   expect_no_warning(values <- replicate(50, rZIzeta(1, pi = 0.99, shape = 3)))
   expect_true(all(values >= 1))
 })
+
+test_that("predict uses the limits it is asked for and contains the prediction", {
+  for (survey in list(Psurveys$roux, Ssurveys$roux, smallSurvey())) {
+    fit = fit(survey, model = zetaModel())
+    wald = predict(fit, interval = "wald")
+    prof = predict(fit, interval = "prof")
+
+    expect_false(isTRUE(all.equal(wald, prof)))
+    for (result in list(wald, prof)) {
+      expect_true(all(result$lower <= result$predicted))
+      expect_true(all(result$predicted <= result$upper))
+    }
+
+    limits = confint(fit)$prof
+    shapes = seq(limits[1], limits[2], length.out = 2000)
+    for (term in 1:4) {
+      expect_equal(
+        c(prof$lower[term], prof$upper[term]),
+        range(dzetaStandard(rep(term, 2000), shape = shapes)),
+        tolerance = 1e-5
+      )
+    }
+  }
+})

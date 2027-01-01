@@ -17,6 +17,8 @@ This file records user-facing and developer-facing changes for fitPS. It is a re
 - Draw the error bars in `plot()` for fitted zeta models with base graphics, and drop the dependency on Hmisc.
 - Fix `compareSurveysLRT()` for S surveys. The combined survey was treated as a P survey, so the test statistic was wrong.
 - `predict()` for zeta fits now returns the smaller bound in `lower` and the larger in `upper`, and accepts `level = 0.75`.
+- `predict(interval = "prof")` for zeta fits uses the profile likelihood limits. It used the Wald limits.
+- Probability intervals in `plot()` and `predict()` for zeta fits cover every shape between the limits, so they always contain the fitted probability.
 - `plot()` and `predict()` no longer stop when the lower Wald limit for the zeta shape is below 1.
 - `plot()` with `log.scale = TRUE` chooses y-axis limits that show the bars.
 - `plotUncertainty()` works for zeta and logarithmic maximum-likelihood fits.

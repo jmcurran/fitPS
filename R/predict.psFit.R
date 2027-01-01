@@ -10,7 +10,9 @@
 #'   \code{"bootstrapMean"} returns bootstrap mean probabilities when a
 #'   bootstrap distribution has been attached to the fit.
 #' @param interval Interval type. Existing \code{"prof"} and \code{"wald"}
-#'   intervals are retained for plug-in zeta predictions. \code{"credible"}
+#'   intervals are available for plug-in zeta predictions. They give the
+#'   smallest and largest probabilities over all shapes between the profile
+#'   likelihood or Wald limits from \code{confint}. \code{"credible"}
 #'   returns stored equal-tailed credible intervals for posterior mean
 #'   predictions. \code{"percentile"} returns stored percentile bootstrap
 #'   confidence intervals for bootstrap mean predictions.
@@ -27,7 +29,7 @@
 #' roux = Psurveys$roux
 #' fit = fitDist(roux)
 #' predict(fit, interval = "prof")
-#' @importFrom stats predict qnorm
+#' @importFrom stats confint predict
 #' @export
 predict.psFit = function(object,
                          newdata,
@@ -124,11 +126,10 @@ predict.psFit = function(object,
         stop("Level should be in the interval [0.75, 1)")
       }
 
-      zstar = qnorm((1 - level) * 0.5, lower.tail = FALSE)
       offset = ifelse(object$psData$type == "P", 1, 0)
       bounds = zetaProbabilityBounds(
         newdata + offset,
-        object$shape + c(-1, 1) * zstar * sqrt(object$var.shape)
+        confint(object, level = level)[[interval]]
       )
 
       result = data.frame(
